@@ -1,6 +1,7 @@
 package com.example.autocoal;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.ClickType;
@@ -8,7 +9,7 @@ import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ClientChatEvent;
+import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -24,12 +25,13 @@ public class AutoCoal {
         private static boolean opened = false;
         private static boolean enabled = false;
 
-        // Typing #autocoal in chat toggles the mod; the message is not sent to the server
+        // Adds /autocoal as a client command, so it is handled by your game only
         @SubscribeEvent
-        public static void onChat(ClientChatEvent event) {
-            if (!event.getMessage().trim().equalsIgnoreCase("#autocoal")) return;
-            event.setCanceled(true);
-            toggle(Minecraft.getInstance());
+        public static void registerCommands(RegisterClientCommandsEvent event) {
+            event.getDispatcher().register(Commands.literal("autocoal").executes(context -> {
+                toggle(Minecraft.getInstance());
+                return 1;
+            }));
         }
 
         private static void toggle(Minecraft mc) {
