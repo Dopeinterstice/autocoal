@@ -1,0 +1,41 @@
+name: Build AutoCoal
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Download Forge MDK
+        run: |
+          curl -fL -o mdk.zip https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.2-48.1.0/forge-1.20.2-48.1.0-mdk.zip
+          unzip -q mdk.zip -d mdk
+
+      - name: Add the mod
+        run: |
+          rm -rf mdk/src/main/java/com/example
+          mkdir -p mdk/src/main/java/com/example/autocoal
+          cp AutoCoal.java mdk/src/main/java/com/example/autocoal/
+          sed -i 's/^mod_id=.*/mod_id=autocoal/' mdk/gradle.properties
+          sed -i 's/^mod_group_id=.*/mod_group_id=com.example.autocoal/' mdk/gradle.properties
+          sed -i 's/^mod_name=.*/mod_name=AutoCoal/' mdk/gradle.properties
+
+      - name: Build
+        working-directory: mdk
+        run: |
+          chmod +x gradlew
+          ./gradlew build --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AutoCoal-jar
+          path: mdk/build/libs/*.jar
