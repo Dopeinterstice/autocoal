@@ -1,12 +1,14 @@
 package com.example.autocoal;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ClientChatEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -20,14 +22,31 @@ public class AutoCoal {
         private static int cooldown = 0;
         private static int waiting = 0;
         private static boolean opened = false;
+        private static boolean enabled = false;
+
+        // Typing #autocoal in chat toggles the mod; the message is not sent to the server
+        @SubscribeEvent
+        public static void onChat(ClientChatEvent event) {
+            if (!event.getMessage().trim().equalsIgnoreCase("#autocoal")) return;
+            event.setCanceled(true);
+            toggle(Minecraft.getInstance());
+        }
+
+        private static void toggle(Minecraft mc) {
+            enabled = !enabled;
+            mc.player.displayClientMessage(
+                    Component.literal("AutoCoal " + (enabled ? "ON" : "OFF")), true);
+        }
 
         @SubscribeEvent
         public static void onTick(TickEvent.ClientTickEvent event) {
-            if (event.phase != TickEvent.Phase.END || ++timer < 10) return;
-            timer = 0;
+            if (event.phase != TickEvent.Phase.END) return;
 
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || mc.level == null || mc.gameMode == null) return;
+
+            if (!enabled || ++timer < 10) return;
+            timer = 0;
 
             if (cooldown > 0) cooldown--;
 
